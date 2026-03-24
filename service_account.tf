@@ -1,17 +1,8 @@
-module "g_iam_sa_owner" {
-  source = "../../src/terraform-google-iam-sa"
+resource "google_service_account" "main" {
+  account_id                   = local.google_service_account.account_id
+  display_name                 = local.google_service_account.description
+  disabled                     = local.google_service_account.disabled
+  create_ignore_already_exists = local.google_service_account.create_ignore_already_exists
 
-  g_isa_project = google_project.object.project_id
-
-  g_isa_alias        = local.g_isa_alias
-  g_isa_alias_prefix = local.g_isa_alias_prefix
-  g_isa_display_name = local.g_isa_display_name
-}
-
-resource "google_service_account_iam_member" "object" {
-  for_each           = toset(local.g_isa_roles_owner)
-  service_account_id = module.g_iam_sa_owner.g_isa_id
-  member             = var.g_isa_member
-
-  role = each.key
+  project = google_project.main.project_id
 }

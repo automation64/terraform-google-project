@@ -1,36 +1,47 @@
 #
-# Project
+# Google Project
 #
-output "g_prj_id" {
-  value = google_project.object.id
+
+output "google_project" {
+  description = "Google Project Attributes"
+  value       = google_project.main
+  sensitive   = false
 }
 
-output "g_prj_project_id" {
-  value = google_project.object.project_id
+output "google_project_services" {
+  description = "Google Project Services"
+  value       = google_project_service.main
+  sensitive   = false
 }
 
-output "g_prj_service" {
-  value = google_project_service.object
-}
-
-#
-# Service Account
-#
-output "g_isa_email_owner" {
-  value = module.g_iam_sa_owner.g_isa_email
-}
-
-output "g_isa_display_name_owner" {
-  value = module.g_iam_sa_owner.g_isa_display_name
-}
-
-output "g_isa_member" {
-  value = google_service_account_iam_member.object
+output "google_project_iam_member" {
+  description = "Google Project IAM Member"
+  value       = google_project_iam_member.main
+  sensitive   = false
 }
 
 #
-# Storage / Bucket
+# Google Service Account
 #
-output "g_sbk_name" {
-  value = google_storage_bucket.state.name
+
+output "google_service_account" {
+  description = "Google Service Account Attributes"
+  value       = google_service_account.main
+  sensitive   = false
+}
+
+#
+# Google Storage Bucket
+#
+
+output "google_storage_bucket" {
+  description = "Google Storage Bucket Attributes"
+  value       = module.google_storage_bucket_file.google_storage_bucket
+  sensitive   = false
+}
+
+output "google_storage_bucket_iam_member" {
+  description = "Google Storage Bucket IAM Member"
+  value       = google_storage_bucket_iam_member.main
+  sensitive   = false
 }

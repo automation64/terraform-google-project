@@ -1,32 +1,27 @@
-resource "random_integer" "object" {
-  min = 1000
-  max = 9999
+resource "google_project" "main" {
+  folder_id       = var.google_project.folder_id
+  org_id          = var.google_project.org_id
+  billing_account = var.google_project.billing_account
+  deletion_policy = var.google_project.deletion_policy
+
+  name                = local.google_project.name
+  project_id          = local.google_project.project_id
+  auto_create_network = local.google_project.auto_create_network
+  labels              = local.google_project.labels
 }
 
-resource "google_project" "object" {
-  name            = local.g_prj_alias
-  project_id      = "${local.g_prj_alias}-${random_integer.object.id}"
-  billing_account = var.g_prj_billing_account
-  folder_id       = var.g_prj_folder_id
-  labels          = var.g_prj_labels
-
-  skip_delete         = false
-  auto_create_network = false
-}
-
-resource "google_project_service" "object" {
-  for_each = toset(concat(var.g_prj_service, local.g_prj_service))
-  project  = google_project.object.id
+resource "google_project_service" "main" {
+  for_each = toset(local.google_project_service.service)
+  project  = google_project.main.id
   service  = each.key
 
-  disable_dependent_services = true
-  disable_on_destroy         = true
+  disable_dependent_services = local.google_project_service.disable_dependent_services
+  disable_on_destroy         = local.google_project_service.disable_on_destroy
 }
 
-resource "google_project_iam_member" "object" {
-  for_each = toset(local.g_prj_roles_owner)
-  member   = "serviceAccount:${module.g_iam_sa_owner.g_isa_email}"
-  project  = google_project.object.project_id
-
-  role = each.key
+resource "google_project_iam_member" "main" {
+  for_each = local.google_project_iam_member__roles
+  member   = google_service_account.main.member
+  project  = google_project.main.project_id
+  role     = each.key
 }
